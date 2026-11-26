@@ -34,8 +34,6 @@ WEATHER_AGG_STATS = ["mean", "max", "min", "sum", "std"]
 
 STATES = ["PR", "SC", "RS"]
 
-TARGETS = ["Residential", "Industrial", "Commercial", "Other"]
-
 CONSUMERS_VARS = ["Residential Consumers", "Industrial Consumers", "Commercial Consumers", "Other Consumers"]
 
 CONSUMERS_SLUG = ["residential", "commercial", "industrial", "other"]
@@ -62,34 +60,27 @@ QUADRANTS = ["Q1", "Q2", "Q3", "Q4"]
 
 HOURS = ["0900", "1800", "2100"]
 
-BATCH_SIZES = [8, 16, 32, 64, 128, 256, 512]
-
 ACTIVATIONS = [
     "linear",
-    "mish",
-    "sigmoid",
-    "softmax",
-    "softplus",
-    "softsign",
+    "relu",
     "tanh",
+    "mish",
     "elu",
-    "selu"]
+]
 
 
 MLP_BOUNDS = [
     (10, 200),                  # hidden_layers (units)
     (20, 100),                  # epochs
-    (0, len(BATCH_SIZES) - 1),  # batch_size
     (0, len(ACTIVATIONS) - 1),  # activation index in ACTIVATIONS
-    (0.0005, 0.05),             # learning_rate
+    (0.0005, 0.01),             # learning_rate
 ]
 
 LSTM_BOUNDS = [
     (10, 200),                  # units
     (20, 100),                  # epochs
-    (0, len(BATCH_SIZES) - 1),  # batch_size
     (0, len(ACTIVATIONS) - 1),  # activation index in ACTIVATIONS
-    (0.0005, 0.05),             # learning_rate
+    (0.0005, 0.01),             # learning_rate
 ]
 
 LSTMMLPWSB_BOUNDS = [
@@ -98,11 +89,10 @@ LSTMMLPWSB_BOUNDS = [
     (2, 20),                    # n_weak_mlps
     (10, 50) ,                  # max_mlp_hidden
     (20, 100),                  # epochs
-    (0, len(BATCH_SIZES) - 1),  # batch_size
-    (0.0005, 0.05),             # lstm_learning_rate
-    (0.0005, 0.05),             # mlp_learning_rate
+    (0.0005, 0.01),             # lstm_learning_rate
+    (0.0005, 0.01),             # mlp_learning_rate
     (0.05, 0.90),               # strong_weight
-    (0.2, 1)                    # patches_ratio
+    (0.2, 1.0),                   # patches_ratio
 ]
 
 MLPWSB_BOUNDS = [
@@ -111,11 +101,10 @@ MLPWSB_BOUNDS = [
     (2, 20),                    # n_weak_mlps
     (10, 50),                   # max_mlp_hidden
     (20, 100),                  # epochs
-    (0, len(BATCH_SIZES) - 1),  # batch_size
-    (0.0005, 0.05),             # mlp_strong_learning_rate
-    (0.0005, 0.05),             # mlp_weak_learning_rate
+    (0.0005, 0.01),             # mlp_strong_learning_rate
+    (0.0005, 0.01),             # mlp_weak_learning_rate
     (0.05, 0.90),               # strong_weight
-    (0.2, 1)                    # patches_ratio
+    (0.2, 1.0)                    # patches_ratio
 ]
 
 TensorLSTMMLPWSB_BOUNDS = [
@@ -124,10 +113,9 @@ TensorLSTMMLPWSB_BOUNDS = [
     (2, 20),                    # n_weak_mlps
     (10, 50) ,                  # max_mlp_hidden
     (20, 100),                  # epochs
-    (20, 100),                  # epochs
-    (0.0005, 0.05),             # learning_rate
+    (0.0005, 0.01),             # learning_rate
     (0.05, 0.90),               # strong_weight
-    (0.2, 1)                    # patches_ratio
+    (0.2, 1.0),                   # patches_ratio
 ]
 
 TensorMLPWSB_BOUNDS = [
@@ -136,8 +124,7 @@ TensorMLPWSB_BOUNDS = [
     (2, 20),                    # n_weak_mlps
     (10, 50),                   # max_mlp_hidden
     (20, 100),                  # epochs
-    (0, len(BATCH_SIZES) - 1),  # batch_size
-    (0.0005, 0.05),             # learning_rate
+    (0.0005, 0.01),             # learning_rate
     (0.05, 0.90),               # strong_weight
     (0.2, 1)                    # patches_ratio
 ]
@@ -148,16 +135,17 @@ def get_models():
     from wrappers import MLPWrapper, LSTMWrapper
 
     return {
-        "mlp": ("MLP", MLPWrapper, list(MLP_BOUNDS)),
-        "lstm": ("LSTM", LSTMWrapper, list(LSTM_BOUNDS)),
-        "mlp-wsb": ("MLP-WSB", MLPWSB, list(MLPWSB_BOUNDS)),
-        "lstm-mlp-wsb": ("LSTM-MLP-WSB", LSTMMLPWSB, list(LSTMMLPWSB_BOUNDS)),
-        "mlp-wsb-tf": ("MLP-WSB-TF", TensorMLPWSB, list(TensorMLPWSB_BOUNDS)),
         "lstm-mlp-wsb-tf": ("LSTM-MLP-WSB-TF", TensorLSTMMLPWSB, list(TensorLSTMMLPWSB_BOUNDS)),
+        "mlp-wsb-tf": ("MLP-WSB-TF", TensorMLPWSB, list(TensorMLPWSB_BOUNDS)),
+        "lstm": ("LSTM", LSTMWrapper, list(LSTM_BOUNDS)),
+        "mlp": ("MLP", MLPWrapper, list(MLP_BOUNDS)),
+        "lstm-mlp-wsb": ("LSTM-MLP-WSB", LSTMMLPWSB, list(LSTMMLPWSB_BOUNDS)),
+        "mlp-wsb": ("MLP-WSB", MLPWSB, list(MLPWSB_BOUNDS)),
     }
 
-OPTIMIZERS = ["COA", "PSO"]
+TARGETS = ["Residential", "Industrial", "Commercial", "Other"] # TODO Execute
 
-SEEDS = range(1000, 20000+1, 1000)
+OPTIMIZERS = ["COA"]
 
+SEEDS = range(1000, 10000+1, 1000)
 FEATURE_THRESHOLD_BOUND = (0.0, 0.1)
