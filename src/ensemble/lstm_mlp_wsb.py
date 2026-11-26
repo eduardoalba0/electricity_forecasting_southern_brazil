@@ -1,20 +1,19 @@
 import numpy as np
 
 from ensemble.weaker_separator import WSBagging
-from utils.constants import BATCH_SIZES, ACTIVATIONS
+from utils.constants import ACTIVATIONS
 from wrappers import LSTMWrapper, MLPWrapper
 
 
 class LSTMMLPWSB(WSBagging):
     def __init__(self,
-                 inputs,
-                 timesteps,
-                 lstm_units,
-                 lstm_activation,
-                 n_weak_mlps,
-                 max_mlp_hidden,
-                 epochs,
-                 batch_size,
+                 inputs=None,
+                 lstm_units=None,
+                 lstm_activation=None,
+                 n_weak_mlps=None,
+                 max_mlp_hidden=None,
+                 epochs=None,
+                 batch_size=None,
                  optimizer = "adam",
                  lstm_learning_rate=0.0005,
                  mlp_learning_rate=0.001,
@@ -29,7 +28,6 @@ class LSTMMLPWSB(WSBagging):
 
         super().__init__(
             inputs=inputs,
-            timesteps=timesteps,
             strong_weight=strong_weight,
             weak_weight=weak_weight,
             bootstrap=bootstrap,
@@ -39,7 +37,6 @@ class LSTMMLPWSB(WSBagging):
             early_stopping=early_stopping,
             random_state=random_state)
 
-        self._timesteps = timesteps
         self._optimizer = optimizer
         self._epochs = epochs
         self._batch_size = batch_size
@@ -59,7 +56,6 @@ class LSTMMLPWSB(WSBagging):
         self._weak_predictors = []
         self._strong_predictor = LSTMWrapper(
             inputs=self._inputs,
-            timesteps=self._timesteps,
             units=self._lstm_units,
             lstm_activation=self._lstm_activation,
             epochs=self._lstm_epochs,
@@ -85,7 +81,6 @@ class LSTMMLPWSB(WSBagging):
     @classmethod
     def from_array(cls, solution_arr, **fixed_params):
         act_idx = int(np.clip(round(solution_arr[1]), 0, len(ACTIVATIONS) - 1))
-        bth_idx = int(np.clip(round(solution_arr[5]), 0, len(BATCH_SIZES) - 1))
 
         return cls(
             lstm_units=max(1, int(round(solution_arr[0]))),
@@ -93,12 +88,11 @@ class LSTMMLPWSB(WSBagging):
             n_weak_mlps=max(1, int(round(solution_arr[2]))),
             max_mlp_hidden=max(1, int(round(solution_arr[3]))),
             epochs=max(1, int(round(solution_arr[4]))),
-            batch_size=BATCH_SIZES[bth_idx],
-            lstm_learning_rate=float(solution_arr[6]),
-            mlp_learning_rate=float(solution_arr[7]),
-            strong_weight=float(solution_arr[8]),
-            weak_weight=float(1.0 - solution_arr[8]),
-            patches_ratio=float(solution_arr[9]),
+            lstm_learning_rate=float(solution_arr[5]),
+            mlp_learning_rate=float(solution_arr[6]),
+            strong_weight=float(solution_arr[7]),
+            weak_weight=float(1.0 - solution_arr[7]),
+            patches_ratio=float(solution_arr[8]),
             **fixed_params
         )
 
@@ -109,7 +103,6 @@ class LSTMMLPWSB(WSBagging):
             'n_weak_mlps': self._n_weak_mlps,
             'max_mlp_hidden': self._max_mlp_hidden,
             'epochs': self._epochs,
-            'batch_size': self._batch_size,
             'lstm_learning_rate': self._lstm_learning_rate,
             'mlp_learning_rate': self._mlp_learning_rate,
             'strong_weight': float(self._strong_weight),

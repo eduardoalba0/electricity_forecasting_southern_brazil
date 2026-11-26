@@ -1,23 +1,22 @@
-import shap
 import numpy as np
 import pandas as pd
+import shap
 import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Input, LSTM
 from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.layers import Dense, Input, LSTM
+from tensorflow.keras.models import Sequential
 
-from utils.constants import ACTIVATIONS, BATCH_SIZES
+from utils.constants import ACTIVATIONS
 from utils.dataset_manipulators import recursive_predict
 
 
 class LSTMWrapper:
     def __init__(self,
-                 inputs,
-                 timesteps,
-                 units,
-                 epochs=1,
-                 batch_size=32,
-                 lstm_activation='relu',
+                 inputs=None,
+                 units=None,
+                 epochs=None,
+                 batch_size=None,
+                 lstm_activation=None,
                  output_activation='linear',
                  optimizer='adam',
                  learning_rate=0.001,
@@ -29,7 +28,6 @@ class LSTMWrapper:
         self._units = units
         self._epochs = epochs
         self._batch_size = batch_size
-        self._timesteps = timesteps
         self._lstm_activation = lstm_activation
         self._output_activation = output_activation
         self._optimizer = optimizer
@@ -44,7 +42,7 @@ class LSTMWrapper:
 
     def _build_model(self):
         self._model = Sequential([
-            Input(shape=(self._timesteps, self._inputs)),
+            Input(shape=(1, self._inputs)),
             LSTM(self._units, activation=self._lstm_activation, use_bias=True),
             Dense(1, activation=self._output_activation)
         ])
@@ -59,7 +57,7 @@ class LSTMWrapper:
         x_2d = np.asarray(x)
         y_arr = np.asarray(y)
 
-        x_3d = np.reshape(x_2d, (x_2d.shape[0], self._timesteps, -1))
+        x_3d = np.reshape(x_2d, (x_2d.shape[0], 1, -1))
 
         callbacks = []
         if self._early_stopping > 0 and validation_split > 0:
@@ -80,7 +78,7 @@ class LSTMWrapper:
 
     def _predict_raw(self, x):
         x_2d = np.asarray(x)
-        x_3d = np.reshape(x_2d, (x_2d.shape[0], self._timesteps, -1))
+        x_3d = np.reshape(x_2d, (x_2d.shape[0], 1, -1))
         return self._model(x_3d, training=False).numpy().flatten()
 
     def get_importance(self, x, evaluation_split=0.2, normalize=True):
@@ -95,8 +93,8 @@ class LSTMWrapper:
         n_eval = max(1, min(n_samples - 1, n_eval))
         split_idx = n_samples - n_eval
 
-        bg_3d = np.reshape(x_arr[:split_idx], (split_idx, self._timesteps, -1))
-        eval_3d = np.reshape(x_arr[split_idx:], (n_eval, self._timesteps, -1))
+        bg_3d = np.reshape(x_arr[:split_idx], (split_idx, 1, -1))
+        eval_3d = np.reshape(x_arr[split_idx:], (n_eval, 1, -1))
 
         explainer = shap.GradientExplainer(self._model, bg_3d)
         shap_values = explainer.shap_values(eval_3d)
@@ -118,15 +116,13 @@ class LSTMWrapper:
 
     @classmethod
     def from_array(cls, solution_arr, **fixed_params):
-        act_idx = int(np.clip(round(solution_arr[3]), 0, len(ACTIVATIONS) - 1))
-        bth_idx = int(np.clip(round(solution_arr[2]), 0, len(BATCH_SIZES) - 1))
+        act_idx = int(np.clip(round(solution_arr[2]), 0, len(ACTIVATIONS) - 1))
 
         return cls(
             units=max(1, int(round(solution_arr[0]))),
             epochs=max(1, int(round(solution_arr[1]))),
-            batch_size=BATCH_SIZES[bth_idx],
             lstm_activation=ACTIVATIONS[act_idx],
-            learning_rate=float(solution_arr[4]),
+            learning_rate=float(solution_arr[3]),
             **fixed_params
         )
 
@@ -134,7 +130,6 @@ class LSTMWrapper:
         return {
             'units': self._units,
             'epochs': self._epochs,
-            'batch_size': self._batch_size,
             'lstm_activation': self._lstm_activation,
             'learning_rate': self._learning_rate,
         }

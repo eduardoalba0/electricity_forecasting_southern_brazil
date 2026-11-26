@@ -23,7 +23,7 @@ class TensorWSBagging:
                  random_patches=True,
                  patches_ratio=0.5,
                  early_stopping=5,
-                 auto_weights=True,
+                 auto_weights=False,
                  random_state=42):
 
         if not (0.0 < patches_ratio <= 1.0):

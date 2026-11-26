@@ -1,24 +1,23 @@
-import shap
 import numpy as np
 import pandas as pd
+import shap
 import tensorflow as tf
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Input
 from tensorflow.keras.callbacks import EarlyStopping
-from tensorflow.python.training import training
+from tensorflow.keras.layers import Dense, Input
+from tensorflow.keras.models import Sequential
 
-from utils.constants import ACTIVATIONS, BATCH_SIZES
+from utils.constants import ACTIVATIONS
 from utils.dataset_manipulators import recursive_predict
 
 
 class MLPWrapper:
 
     def __init__(self,
-                 inputs= 0,
-                 hidden_layers=0,
-                 epochs=1,
-                 batch_size=32,
-                 hidden_activation='relu',
+                 inputs=None,
+                 hidden_layers=None,
+                 epochs=None,
+                 batch_size=None,
+                 hidden_activation=None,
                  output_activation='linear',
                  optimizer='adam',
                  learning_rate=0.001,
@@ -56,7 +55,7 @@ class MLPWrapper:
         self._model.compile(optimizer=opt, loss=self._loss, jit_compile=False)
 
     def fit(self, x, y, validation_split=0.2):
-        self._target = x.columns
+        self._target = getattr(y, "name", None) or getattr(y, "columns", None)
 
         x_2d = np.asarray(x)
         if self._model is None or self._inputs != x_2d.shape[1]:
@@ -107,22 +106,21 @@ class MLPWrapper:
         if normalize and np.sum(importance) > 0:
             importance = importance / np.sum(importance)
 
+        feature_names = list(x.columns) if hasattr(x, "columns") else [f"feature_{i}" for i in range(x_arr.shape[1])]
         return pd.DataFrame({
-            "feature": list(x.columns),
+            "feature": feature_names,
             "importance": importance
         })
 
     @classmethod
     def from_array(cls, solution_arr, **fixed_params):
-        act_idx = int(np.clip(round(solution_arr[3]), 0, len(ACTIVATIONS) - 1))
-        bth_idx = int(np.clip(round(solution_arr[2]), 0, len(BATCH_SIZES) - 1))
+        act_idx = int(np.clip(round(solution_arr[2]), 0, len(ACTIVATIONS) - 1))
 
         return cls(
             hidden_layers=max(1, int(round(solution_arr[0]))),
             epochs=max(1, int(round(solution_arr[1]))),
-            batch_size=BATCH_SIZES[bth_idx],
             hidden_activation=ACTIVATIONS[act_idx],
-            learning_rate=float(solution_arr[4]),
+            learning_rate=float(solution_arr[3]),
             **fixed_params
         )
 
@@ -130,7 +128,6 @@ class MLPWrapper:
         return {
             'hidden_layers': self._hidden_layers,
             'epochs': self._epochs,
-            'batch_size': self._batch_size,
             'hidden_activation': self._hidden_activation,
             'learning_rate': self._learning_rate,
         }

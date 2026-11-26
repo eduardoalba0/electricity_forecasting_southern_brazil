@@ -1,13 +1,13 @@
-import shap
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+import shap
 from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import train_test_split
+
 
 class WSBagging:
     def __init__(self,
-                 inputs,
-                 timesteps,
+                 inputs=None,
                  strong_weight=0.5,
                  weak_weight=0.5,
                  bootstrap=True,
@@ -31,7 +31,6 @@ class WSBagging:
         self._bootstrap_ratio = bootstrap_ratio
         self._patches_ratio = patches_ratio
         self._early_stopping = early_stopping
-        self._timesteps = timesteps
 
         self._random_state = random_state
         self._rng = np.random.default_rng(self._random_state)
@@ -41,13 +40,10 @@ class WSBagging:
         raise NotImplementedError
 
     def fit(self, x, y, validation_split=0.2):
-        x_arr = np.asarray(x)
-        y_arr = np.asarray(y)
-
         if validation_split > 0:
-            x_train, x_val, y_train, y_val = train_test_split(x_arr, y_arr, test_size=validation_split, shuffle=False)
+            x_train, x_val, y_train, y_val = train_test_split(x, y, test_size=validation_split, shuffle=False)
         else:
-            x_train, y_train = x_arr, y_arr
+            x_train, y_train = x, y
             x_val, y_val = None, None
 
         if self._strong_predictor is not None:
@@ -55,9 +51,6 @@ class WSBagging:
 
         n_samples = x_train.shape[0]
         sample_size = max(1, int(n_samples * self._bootstrap_ratio))
-
-        if sample_size < self._timesteps:
-            sample_size = self._timesteps
 
         patch_size = max(1, int(self._inputs * self._patches_ratio))
 
