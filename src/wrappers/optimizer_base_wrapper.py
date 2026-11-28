@@ -91,7 +91,8 @@ class OptimizerBaseWrapper:
             self._solutions.append(cached_solution)
             return cached_solution["fitness"]
 
-        csv_all = []
+        group_fitness = []
+        stability_weight = 0.5
         dataset = self._dataset
 
         groups = (
@@ -116,17 +117,25 @@ class OptimizerBaseWrapper:
                 for i_train, i_test in splits
             )
 
-            pred = [p for res in fold_results for p in res[0]]
-            true = [t for res in fold_results for t in res[1]]
+            fold_errors = []
+            invalid_fold = False
 
-            pred_arr = np.array(pred)
-            true_arr = np.array(true)
-            if np.isnan(pred_arr).any() or np.isinf(pred_arr).any():
-                csv_all.append(1e6)
+            for pred_fold, true_fold in fold_results:
+                pred_arr = np.asarray(pred_fold)
+                true_arr = np.asarray(true_fold)
+                if np.isnan(pred_arr).any() or np.isinf(pred_arr).any():
+                    invalid_fold = True
+                    break
+                fold_errors.append(float(np.mean(rrmse(true_arr, pred_arr))))
+
+            if invalid_fold or not fold_errors:
+                group_fitness.append(1e6)
             else:
-                csv_all.append(rrmse(true_arr, pred_arr).mean())
+                mean_err = float(np.mean(fold_errors))
+                std_err = float(np.std(fold_errors, ddof=1)) if len(fold_errors) > 1 else 0.0
+                group_fitness.append(mean_err + stability_weight * std_err)
 
-        fitness = float(np.mean(csv_all))
+        fitness = float(np.mean(group_fitness))
         if np.isnan(fitness) or np.isinf(fitness):
             fitness = 1e6
         solution_record = {
