@@ -135,9 +135,6 @@ def main():
 
     df_merged["Month"] = df_merged["_dt"].dt.month
 
-    states_included = df_merged["State"].unique().tolist()
-    date_range = f"{df_merged['Date'].iloc[0]} to {df_merged['Date'].iloc[-1]}"
-
     df_merged = df_merged.set_index("Date")
 
     state_dummies = pd.get_dummies(df_merged["State"], prefix="State", dtype=int)

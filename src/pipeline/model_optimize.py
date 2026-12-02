@@ -8,18 +8,20 @@ import time
 import warnings
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+sys.path.append(str(BASE_DIR / "src"))
+
 import numpy as np
 import pandas as pd
 import tensorflow as tf
 
 from utils.constants import (
     FEATURES_DIR,
-    FEATURE_THRESHOLD_BOUND,
     HYPERPARAMS_DIR,
     PROCESSED_DATA_DIR,
-    TARGETS, SEEDS, get_models, OPTIMIZERS, REQUIRED_FEATURES,
+    TARGETS, SEEDS, get_models, OPTIMIZERS, REQUIRED_FEATURES, FEATURE_THRESHOLD_BOUND,
 )
-from wrappers import COAWrapper, MLPWrapper, PSOWrapper
+from wrappers import COAWrapper, MLPWrapper, PSOWrapper, OptimizerBaseWrapper
 
 warnings.filterwarnings('ignore')
 
@@ -190,6 +192,14 @@ def run_optimization(df, features, target, model_name, model_wrapper, optimizer_
     logger.info(f"The results are stored in: {summary_path}")
 
 
+def compute_feature_importance_for_target(target):
+    configure_gpu()
+    target_file = PROCESSED_DATA_DIR / f"dataset_final_{target.lower()}.csv"
+    df_target = load_dataset(target_file)
+    features_target = df_target.drop(columns=[target, "State"]).columns
+    return get_feature_importance(df_target, features_target, target)
+
+
 def optimize_target(target, model):
     configure_gpu()
     target_file = PROCESSED_DATA_DIR / f"dataset_final_{target.lower()}.csv"
@@ -229,13 +239,26 @@ def optimize_target(target, model):
 
 
 def main():
-
     multiprocessing.set_start_method("spawn", force=True)
+
+    if FEATURE_SELECTION:
+        logger.info("Computing feature importance for all targets...")
+        with concurrent.futures.ProcessPoolExecutor(max_workers=3) as executor:
+            future_to_target = {
+                executor.submit(compute_feature_importance_for_target, target): target
+                for target in TARGETS
+            }
+            for future in concurrent.futures.as_completed(future_to_target):
+                target = future_to_target[future]
+                try:
+                    future.result()
+                    logger.info(f"Feature importance process completed for target '{target}'.")
+                except Exception as exc:
+                    logger.exception(f"Feature importance process for target '{target}' generated an exception: {exc}")
 
     with concurrent.futures.ProcessPoolExecutor(max_workers=3) as executor:
         future_to_task = {
-            executor.submit(optimize_target, target, model): (target, model)
-            for target in TARGETS
+            executor.submit(optimize_target, TARGETS[0].lower(), model): (target, model)
             for model in get_models()
         }
 

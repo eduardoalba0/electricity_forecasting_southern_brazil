@@ -30,7 +30,7 @@ ERA5_VARS = [
     "Total cloud cover",
 ]
 
-WEATHER_AGG_STATS = ["mean", "max", "min", "sum", "std"]
+WEATHER_AGG_STATS = ["mean"]
 
 STATES = ["PR", "SC", "RS"]
 
@@ -131,7 +131,7 @@ TensorMLPWSB_BOUNDS = [
 
 
 def get_models():
-    from ensemble import MLPWSB, LSTMMLPWSB, TensorMLPWSB, TensorLSTMMLPWSB
+    from ensemble import TensorMLPWSB, TensorLSTMMLPWSB
     from wrappers import MLPWrapper, LSTMWrapper
 
     return {
@@ -139,11 +139,9 @@ def get_models():
         "mlp-wsb-tf": ("MLP-WSB-TF", TensorMLPWSB, list(TensorMLPWSB_BOUNDS)),
         "lstm": ("LSTM", LSTMWrapper, list(LSTM_BOUNDS)),
         "mlp": ("MLP", MLPWrapper, list(MLP_BOUNDS)),
-        "lstm-mlp-wsb": ("LSTM-MLP-WSB", LSTMMLPWSB, list(LSTMMLPWSB_BOUNDS)),
-        "mlp-wsb": ("MLP-WSB", MLPWSB, list(MLPWSB_BOUNDS)),
     }
 
-TARGETS = ["Residential", "Industrial", "Commercial", "Other"] # TODO Execute
+TARGETS = ["Residential"]
 
 OPTIMIZERS = ["COA"]
 

@@ -166,3 +166,29 @@ class TensorWSBagging:
             "feature": feature_names,
             "importance": importance
         })
+
+    def explain(self, x, evaluation_split=0.2, normalize=True):
+        x_arr = np.asarray(x)
+        n_samples = len(x_arr)
+
+        if evaluation_split >= 1.0:
+            n_eval = int(evaluation_split)
+        else:
+            n_eval = int(round(n_samples * evaluation_split))
+
+        n_eval = max(1, min(n_samples - 1, n_eval))
+        split_idx = n_samples - n_eval
+
+        bg_data = x_arr[:split_idx]
+        eval_data = x_arr[split_idx:]
+
+        explainer = shap.GradientExplainer(self._model, bg_data)
+
+        raw_vals = explainer.shap_values(eval_data)
+        if isinstance(raw_vals, list):
+            raw_vals = raw_vals[0]
+        shap_vals = np.squeeze(raw_vals)
+        if shap_vals.ndim == 1:
+            shap_vals = shap_vals.reshape(1, -1)
+
+        return shap_vals, eval_data, x.columns
