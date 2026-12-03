@@ -167,7 +167,7 @@ class TensorWSBagging:
             "importance": importance
         })
 
-    def explain(self, x, evaluation_split=0.2, normalize=True):
+    def explain(self, x, evaluation_split=0.2):
         x_arr = np.asarray(x)
         n_samples = len(x_arr)
 

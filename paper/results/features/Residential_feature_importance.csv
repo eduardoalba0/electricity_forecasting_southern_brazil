@@ -1,0 +1,137 @@
+feature,importance
+Residential Consumers_LAG_10,0.11305534780694967
+Residential Consumers_LAG_04,0.09874937985432133
+Residential Consumers_LAG_02,0.07469399348550518
+Residential Consumers_LAG_05,0.07146074937416926
+Residential Consumers_LAG_09,0.07042014623951978
+Residential Consumers_LAG_06,0.06220436673088151
+Residential Consumers_LAG_07,0.060858396605077095
+Residential Consumers_LAG_01,0.05717734168786355
+Residential Consumers,0.05648697752923099
+Residential Consumers_LAG_03,0.05533950389528119
+Residential Consumers_LAG_12,0.05439493775633546
+Residential Consumers_LAG_08,0.04659310513462861
+Residential Consumers_LAG_11,0.033193990505203615
+Residential_LAG_10,0.018352276203643176
+Residential_LAG_06,0.014914049139240671
+Residential_LAG_11,0.014247834576188789
+Residential_LAG_03,0.014219908902722294
+Residential_LAG_02,0.014111865705440022
+Residential_LAG_01,0.012651233133484699
+Residential_LAG_07,0.01190528234057127
+Residential_LAG_12,0.010419944334325987
+Residential_LAG_04,0.009913202076092819
+Residential_LAG_09,0.0097101580409879
+Residential_LAG_05,0.008921254531965458
+Residential_LAG_08,0.0055074245215336135
+Surface pressure_Q3_2100_mean,3.23019286791377e-05
+Surface pressure_Q1_0900_mean,3.1376166865625497e-05
+Surface pressure_Q4_0900_mean,3.0017081011197737e-05
+Mean sea level pressure_Q4_0900_mean,2.8541377352784873e-05
+Mean sea level pressure_Q3_0900_mean,2.8244305946178954e-05
+Mean sea level pressure_Q2_2100_mean,2.7398920349327817e-05
+Mean sea level pressure_Q3_2100_mean,2.6589185665058352e-05
+Surface pressure_Q1_2100_mean,2.626945580982831e-05
+Mean sea level pressure_Q4_1800_mean,2.5828689229248182e-05
+Mean sea level pressure_Q4_2100_mean,2.5373536254438976e-05
+Surface pressure_Q3_0900_mean,2.317047541456616e-05
+Surface pressure_Q1_1800_mean,2.2715179413958728e-05
+Mean sea level pressure_Q1_0900_mean,2.2047395046071614e-05
+Mean sea level pressure_Q1_1800_mean,2.0447681761874053e-05
+Surface pressure_Q4_2100_mean,1.7152324058890315e-05
+Mean sea level pressure_Q3_1800_mean,1.6150028873829915e-05
+Mean sea level pressure_Q2_1800_mean,1.4510964135662988e-05
+Surface pressure_Q2_2100_mean,1.2840868335181293e-05
+Mean sea level pressure_Q2_0900_mean,1.2341985123908933e-05
+Mean sea level pressure_Q1_2100_mean,1.1615467786872938e-05
+Surface pressure_Q3_1800_mean,1.1083681862061458e-05
+Surface pressure_Q4_1800_mean,1.0888704552050458e-05
+Surface pressure_Q2_1800_mean,9.34514178024693e-06
+Surface pressure_Q2_0900_mean,5.036581463443185e-06
+2 metre temperature_Q4_1800_mean,4.790494671486601e-07
+2 metre temperature_Q1_2100_mean,3.4566934393718547e-07
+2 metre dewpoint temperature_Q2_1800_mean,3.38940293505613e-07
+2 metre dewpoint temperature_Q4_1800_mean,3.3128322878718424e-07
+2 metre dewpoint temperature_Q4_0900_mean,3.22938478817953e-07
+2 metre dewpoint temperature_Q1_0900_mean,2.567054715391815e-07
+2 metre dewpoint temperature_Q3_0900_mean,2.4986421030048686e-07
+2 metre temperature_Q2_2100_mean,2.2502271507030401e-07
+2 metre temperature_Q1_0900_mean,2.1922121340263024e-07
+2 metre temperature_Q3_0900_mean,2.186993221997877e-07
+2 metre temperature_Q2_0900_mean,2.0883216045918437e-07
+2 metre temperature_Q4_2100_mean,2.087941258352502e-07
+2 metre temperature_Q1_1800_mean,2.0737601220671125e-07
+2 metre dewpoint temperature_Q2_0900_mean,1.888291690509781e-07
+2 metre temperature_Q2_1800_mean,1.8653512397648345e-07
+2 metre dewpoint temperature_Q3_1800_mean,1.8604974122391153e-07
+2 metre dewpoint temperature_Q2_2100_mean,1.771506387686969e-07
+2 metre temperature_Q4_0900_mean,1.7036585790770959e-07
+2 metre dewpoint temperature_Q3_2100_mean,1.4987866592544677e-07
+2 metre temperature_Q3_1800_mean,1.301949863979356e-07
+2 metre dewpoint temperature_Q1_1800_mean,1.0912883130672678e-07
+2 metre dewpoint temperature_Q1_2100_mean,9.591296474993365e-08
+2 metre temperature_Q3_2100_mean,6.915537967978898e-08
+2 metre dewpoint temperature_Q4_2100_mean,6.88541205175875e-08
+10 metre U wind component_Q4_2100_mean,5.320539943125828e-08
+10 metre U wind component_Q1_1800_mean,4.477930000973981e-08
+10 metre U wind component_Q4_1800_mean,4.0686350743349626e-08
+10 metre U wind component_Q2_0900_mean,3.9976005012082374e-08
+10 metre U wind component_Q2_2100_mean,3.932528501306824e-08
+10 metre V wind component_Q1_2100_mean,3.711660510496951e-08
+10 metre V wind component_Q1_1800_mean,3.473462154105383e-08
+10 metre U wind component_Q4_0900_mean,3.0603005191769766e-08
+10 metre V wind component_Q4_1800_mean,2.8701058944656362e-08
+10 metre U wind component_Q1_2100_mean,2.7979297084700758e-08
+10 metre V wind component_Q3_2100_mean,2.7170421883934817e-08
+10 metre V wind component_Q3_1800_mean,2.544641468293069e-08
+10 metre V wind component_Q3_0900_mean,2.5074778155679127e-08
+Month_5,2.464772075808841e-08
+10 metre V wind component_Q2_2100_mean,2.362582709723555e-08
+Month_10,2.2548286364001027e-08
+10 metre U wind component_Q3_1800_mean,2.176194449141275e-08
+10 metre V wind component_Q2_1800_mean,2.1630337241546014e-08
+10 metre V wind component_Q2_0900_mean,2.1494227360781485e-08
+10 metre U wind component_Q3_0900_mean,2.033202690485562e-08
+Month_9,1.97442397325877e-08
+Month_8,1.8959486459235205e-08
+10 metre V wind component_Q4_2100_mean,1.857732649168006e-08
+10 metre U wind component_Q1_0900_mean,1.7706674992718276e-08
+10 metre V wind component_Q1_0900_mean,1.665724673101875e-08
+10 metre V wind component_Q4_0900_mean,1.5469142147728733e-08
+Total cloud cover_Q2_2100_mean,1.4730865230962783e-08
+Month_12,1.389043701976007e-08
+Month_1,1.2914538094248564e-08
+Total cloud cover_Q2_1800_mean,1.1189795468477039e-08
+Month_11,1.0727989838446854e-08
+Month_7,1.0672026157709868e-08
+Month_3,1.0509914964503948e-08
+Month_4,1.007531004474921e-08
+10 metre U wind component_Q2_1800_mean,9.890977052112132e-09
+Total cloud cover_Q3_1800_mean,9.866955595026187e-09
+Total cloud cover_Q2_0900_mean,8.981525943961366e-09
+Total cloud cover_Q1_2100_mean,8.080679827989167e-09
+Total cloud cover_Q3_0900_mean,7.625810893484523e-09
+Total cloud cover_Q3_2100_mean,7.0578845920333986e-09
+Total cloud cover_Q4_0900_mean,6.002434087379522e-09
+Total cloud cover_Q1_0900_mean,5.857162493813571e-09
+10 metre U wind component_Q3_2100_mean,4.618013506990347e-09
+Total cloud cover_Q4_1800_mean,3.854832117570793e-09
+Total cloud cover_Q4_2100_mean,3.6606082876176506e-09
+Month_6,3.5455727158883237e-09
+Month_2,3.3167362121012126e-09
+Total cloud cover_Q1_1800_mean,3.15682387646008e-09
+Total precipitation_Q2_1800_mean,2.7758496767205266e-11
+Total precipitation_Q4_1800_mean,2.0230844311017274e-11
+Total precipitation_Q3_0900_mean,1.7930136566632133e-11
+Total precipitation_Q3_2100_mean,1.1151577368063283e-11
+Total precipitation_Q2_2100_mean,1.0712713457070645e-11
+Total precipitation_Q4_2100_mean,9.098716137063773e-12
+Total precipitation_Q3_1800_mean,6.8268529238782266e-12
+Total precipitation_Q1_0900_mean,6.62537663920548e-12
+Total precipitation_Q1_2100_mean,5.737946660708336e-12
+Total precipitation_Q4_0900_mean,5.406239804196495e-12
+Total precipitation_Q1_1800_mean,5.172919948770339e-12
+Total precipitation_Q2_0900_mean,3.966596105989133e-12
+State_RS,0.0
+State_SC,0.0
+State_PR,0.0

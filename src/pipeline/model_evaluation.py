@@ -8,7 +8,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, root_mean_squared_error
-from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(BASE_DIR / "src"))
@@ -28,8 +27,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-EVAL_HORIZONS = [1]
-TEST_SIZE_MONTHS = 1
+EVAL_HORIZONS = [1, 3, 6, 9, 12]
+TEST_SIZE_MONTHS = 12
 
 
 def configure_gpu():
@@ -175,33 +174,6 @@ def build_model(model_name, params, n_inputs, random_state=42, strong_weight=Non
         raise ValueError(f"Unknown model name: {model_name}")
 
 
-def evaluate_sarimax(x_train, x_test, y_train, y_test, horizons):
-    model = SARIMAX(
-        y_train,
-        exog=x_train,
-        order=(1, 1, 1),
-        seasonal_order=(1, 1, 0, 12)
-    )
-    fit_res = model.fit(disp=False)
-    max_h = max(horizons)
-
-    all_preds = fit_res.forecast(steps=max_h, exog=x_test)
-
-    results_by_h = {}
-    for h in horizons:
-        y_true = np.asarray(y_test[:h], dtype=float)
-        y_pred = np.asarray(all_preds[:h], dtype=float)
-
-        results_by_h[h] = {
-            "y_true": y_true,
-            "y_pred": y_pred,
-            "rrmse": float(rrmse(y_true, y_pred)),
-            "rmse": float(root_mean_squared_error(y_true, y_pred)),
-            "mape": float(mean_absolute_percentage_error(y_true, y_pred) * 100),
-        }
-    return results_by_h
-
-
 def run_model_evaluation(target="Residential", horizons=None, test_size=1, seeds=None):
     configure_gpu()
     if horizons is None:
@@ -212,7 +184,6 @@ def run_model_evaluation(target="Residential", horizons=None, test_size=1, seeds
     target_file = PROCESSED_DATA_DIR / f"dataset_final_{target.lower()}.csv"
     df = load_dataset(target_file)
     all_features = [c for c in df.columns if c not in ["State", target]]
-    exog_cols = [c for c in df.columns if c not in ["State", target] and "lag" not in c.lower()]
     logger.info(f"Loaded dataset: {df.shape[0]} rows, {df.shape[1]} columns. Target={target} (using hyperparams from {target})")
 
     best_models = find_best_hyperparameters(target=target, seeds=seeds)
@@ -223,47 +194,6 @@ def run_model_evaluation(target="Residential", horizons=None, test_size=1, seeds
     states = df["State"].unique() if "State" in df.columns else [None]
     all_metrics = []
     forecast_records = []
-
-    logger.info("Evaluating SARIMAX baseline...")
-    for state in states:
-        df_state = df[df["State"] == state] if state is not None else df
-
-        train_df = df_state.iloc[:-test_size]
-        test_df = df_state.iloc[-test_size:]
-
-        train_y = train_df[target].values
-        test_y = test_df[target].values
-
-        x_train_sarimax = train_df[exog_cols].values
-        x_test_sarimax = test_df[exog_cols].iloc[:max(horizons)].values
-
-        start_fit = time.time()
-        sarimax_res = evaluate_sarimax(
-            x_train=x_train_sarimax,
-            x_test=x_test_sarimax,
-            y_train=train_y,
-            y_test=test_y,
-            horizons=horizons,
-        )
-        elapsed_fit = time.time() - start_fit
-
-        for h in horizons:
-            m = sarimax_res[h]
-            all_metrics.append({
-                "target": target,
-                "model": "SARIMAX",
-                "ablation": "Baseline",
-                "state": state if state else "All",
-                "horizon": h,
-                "rrmse": m["rrmse"],
-                "rmse": m["rmse"],
-                "mae": float(mean_absolute_error(m["y_true"], m["y_pred"])),
-                "mape": m["mape"],
-                "fit_time_seconds": elapsed_fit,
-                "predict_time_seconds": 0.0,
-                "total_time_seconds": elapsed_fit,
-                "n_features": len(exog_cols),
-            })
 
     for model_name, info in best_models.items():
         logger.info(f"Evaluating {model_name} with ablations (Best Seed {info['best_seed']})...")
